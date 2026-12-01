@@ -1,0 +1,1077 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GCFind Contractor Radar</title>
+<link rel="canonical" href="https://gcfind.com/">
+<meta property="og:url" content="https://gcfind.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com; connect-src 'self' https://*.run.app https://*.googleapis.com https://*.gstatic.com; worker-src blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="GCFind is a contractor radar. Set a ZIP and radius, filter by Google rating, BBB, license, website and company size, and see every installer scored green, yellow or red with the reasons. Then draft outreach and track your pipeline.">
+<meta property="og:title" content="GCFind: find installers worth calling">
+<meta property="og:description" content="Set a ZIP and a radius. GCFind scores local contractors against your filters, explains every score, and drafts the first message.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","name":"GCFind","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://gcfind.com/","description":"Contractor and installer prospecting radar. Search by ZIP and radius, filter by Google rating, review count, Google Business Profile, BBB, license, website, phone and company size, get a green/yellow/red fit score with reasons, and draft outreach.","offers":[{"@type":"Offer","name":"Free search","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Starter","price":"49","priceCurrency":"USD"},{"@type":"Offer","name":"Pro","price":"149","priceCurrency":"USD"},{"@type":"Offer","name":"Dealer Builder","price":"499","priceCurrency":"USD"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Where does GCFind get contractor data?","acceptedAnswer":{"@type":"Answer","text":"Live searches use Google Maps business data, fetched fresh for each search and not stored. BBB and license checks link to the official sites, and you record what you find."}},
+{"@type":"Question","name":"What do green, yellow and red mean?","acceptedAnswer":{"@type":"Answer","text":"Green means the business meets every filter you marked required and scores 70 or more out of 100. Yellow meets your required filters but is missing some signals. Red fails at least one required filter or scores low. Each score lists its reasons."}},
+{"@type":"Question","name":"Does GCFind verify licenses or insurance?","acceptedAnswer":{"@type":"Answer","text":"No. GCFind shows license numbers when public sources list them and links to the official lookup. Always confirm license, insurance and references yourself before hiring."}},
+{"@type":"Question","name":"Does GCFind send emails or make calls for me?","acceptedAnswer":{"@type":"Answer","text":"GCFind drafts emails and call scripts. You review and send them. Automated sequences keep an approval step, follow CAN-SPAM rules, and AI voice calls are only placed to people who have agreed to receive them."}},
+{"@type":"Question","name":"What is Dealer Builder?","acceptedAnswer":{"@type":"Answer","text":"Dealer Builder is for brands that need installers or dealers in many areas. It finds and scores prospects across your territory, drafts a follow-up sequence, and gives each prospect a landing page that explains your program. You approve what goes out."}},
+{"@type":"Question","name":"Is there a free trial?","acceptedAnswer":{"@type":"Answer","text":"Yes. One search a day is free, with no sign-up or card."}}
+]}]}
+</script>
+<style>
+/* Layout: instrument-first. A dark radar scope is the hero; filters left, scope center, ranked list right. Below: pipeline, Dealer Builder, time math, pricing, FAQ. */
+:root{
+  --paper:#eef2f1; --panel:#ffffff; --ink:#0f1e26; --muted:#556871; --line:#d3dcdc; --soft:#e3eae9;
+  --ring:#e5372b; --ring-glow:rgba(229,55,43,.35);
+  --go:#1f9d5c; --caution:#c98a06; --stop:#d23c3c;
+  --go-bg:#e2f4ea; --caution-bg:#fbf0d4; --stop-bg:#fbe3e3;
+  --scope:#071319; --scope-2:#0c1f28; --scope-line:#1b3a46; --scope-text:#9fc3cc;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0a1317; --panel:#101c22; --ink:#e4eef0; --muted:#8ea4ac; --line:#21343c; --soft:#16252c;
+  --go:#3ccf83; --caution:#f0b43a; --stop:#f06262;
+  --go-bg:#123426; --caution-bg:#3a2e0e; --stop-bg:#3d1717; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0a1317; --panel:#101c22; --ink:#e4eef0; --muted:#8ea4ac; --line:#21343c; --soft:#16252c;
+  --go:#3ccf83; --caution:#f0b43a; --stop:#f06262;
+  --go-bg:#123426; --caution-bg:#3a2e0e; --stop-bg:#3d1717; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:.92rem;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ring);border-color:var(--ring);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:6px 12px;font-size:.84rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:58px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.25rem;text-decoration:none}
+.logo svg{flex:none}
+.nav{display:flex;gap:18px;margin-left:auto;font-size:.9rem}
+.nav a{text-decoration:none;color:var(--muted)}
+.nav a:hover{color:var(--ink)}
+@media (max-width:760px){.nav{display:none}.top .btn{margin-left:auto}}
+
+/* hero */
+.hero{padding-block:36px 18px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:end}
+.hero h1{font-size:clamp(2.1rem,5vw,3.7rem);font-weight:800;line-height:1.02}
+.hero h1 em{font-style:normal;color:var(--ring)}
+.hero .lede{font-size:1.08rem;color:var(--muted);max-width:60ch;margin-top:14px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.legend-card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px;display:grid;gap:10px;font-size:.9rem}
+.legend-row{display:flex;gap:10px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:5px}
+.dot.g{background:var(--go)}.dot.y{background:var(--caution)}.dot.r{background:var(--stop)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+
+/* instrument */
+.console{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:0;border:1px solid var(--scope-line);border-radius:14px;overflow:hidden;background:var(--scope);color:var(--scope-text);margin-bottom:10px}
+@media (max-width:1100px){.console{grid-template-columns:260px minmax(0,1fr)}.results{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--scope-line)}}
+@media (max-width:720px){.console{grid-template-columns:1fr}.filters{border-right:0!important;border-bottom:1px solid var(--scope-line)}}
+.filters{padding:16px;border-right:1px solid var(--scope-line);display:grid;gap:16px;align-content:start;background:var(--scope-2)}
+.fgroup{display:grid;gap:7px}
+.flabel{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#6f97a3;display:flex;justify-content:space-between}
+.flabel b{color:#fff;font-weight:500}
+.filters input[type=text],.filters select{width:100%;background:var(--scope);border:1px solid var(--scope-line);border-radius:8px;padding:9px 10px;color:#e8f3f5}
+.loc-row{display:flex;gap:6px}
+.loc-row button{flex:none;background:var(--ring);border:0;color:#fff;border-radius:8px;padding:0 12px;font-weight:600;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--ring)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--scope-line);background:transparent;color:var(--scope-text);border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:#e8f3f5;color:var(--scope);border-color:#e8f3f5}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.86rem;color:#cfe2e7;cursor:pointer}
+.toggle input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--scope-line);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.toggle input::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.toggle input:checked{background:var(--ring)}
+.toggle input:checked::after{left:17px}
+.toggle small{color:#6f97a3;font-size:.72rem;display:block}
+.scope-wrap{position:relative;min-width:0;display:grid;grid-template-rows:auto 1fr auto}
+.scope-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--scope-line);flex-wrap:wrap}
+.scope-head .readout{font-family:var(--mono);font-size:.78rem;color:#cfe2e7}
+.counts{display:flex;gap:12px;font-family:var(--mono);font-size:.8rem}
+.counts span{display:flex;align-items:center;gap:5px}
+.counts .dot{margin:0}
+#radar{width:100%;height:auto;aspect-ratio:1/1;max-height:640px;display:block;cursor:crosshair;touch-action:manipulation}
+.scope-foot{padding:10px 16px;border-top:1px solid var(--scope-line);font-size:.75rem;color:#6f97a3;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.scope-foot label{cursor:pointer;text-decoration:underline}
+.results{border-left:1px solid var(--scope-line);display:grid;grid-template-rows:auto 1fr;min-width:0;max-height:760px}
+.results-head{padding:12px 14px;border-bottom:1px solid var(--scope-line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.results-head h3{color:#fff;font-size:1rem}
+.list{overflow:auto;padding:8px;display:grid;gap:6px;align-content:start}
+.pro{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;text-align:left;background:var(--scope-2);border:1px solid var(--scope-line);border-radius:10px;padding:10px;cursor:pointer;color:inherit;width:100%}
+.pro:hover,.pro.sel{border-color:#e8f3f5}
+.pro .dot{margin-top:4px}
+.pro .nm{color:#fff;font-weight:600;font-size:.9rem;line-height:1.25}
+.pro .sub{font-size:.76rem;color:#7fa6b1;margin-top:2px}
+.pro .why{font-size:.76rem;color:#cfe2e7;margin-top:4px}
+.score{font-family:var(--mono);font-size:.95rem;color:#fff;text-align:right}
+.score small{display:block;font-size:.65rem;color:#6f97a3}
+.empty{padding:20px;font-size:.88rem;color:#9fc3cc}
+
+/* drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);z-index:50;transform:translateX(105%);transition:transform .25s ease;display:grid;grid-template-rows:auto 1fr;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px);box-shadow:-20px 0 60px rgba(0,0,0,.18)}
+.drawer.open{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.dhead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.dhead h3{font-size:1.3rem}
+.dhead .x{margin-left:auto;border:0;background:none;font-size:1.5rem;cursor:pointer;line-height:1;color:var(--muted)}
+.dbody{overflow:auto;padding:18px 20px;display:grid;gap:18px;align-content:start}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:600}
+.pill.g{background:var(--go-bg);color:var(--go)}.pill.y{background:var(--caution-bg);color:var(--caution)}.pill.r{background:var(--stop-bg);color:var(--stop)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.88rem}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.nf{color:var(--muted);font-style:italic}
+.reasons{display:grid;gap:5px;font-size:.88rem;padding:0;margin:0;list-style:none}
+.reasons li{display:flex;gap:8px}
+.reasons .ok{color:var(--go)}.reasons .no{color:var(--stop)}.reasons .meh{color:var(--caution)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.out{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:12px;white-space:pre-wrap;font-size:.88rem;max-height:340px;overflow:auto}
+.note{font-size:.78rem;color:var(--muted)}
+.scrim{position:fixed;inset:0;background:rgba(5,12,16,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+
+/* sections */
+section.band{padding-block:64px;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:10px;max-width:70ch;margin-bottom:28px}
+.sec-head p{color:var(--muted);font-size:1.02rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.grid3{grid-template-columns:1fr}}
+
+/* pipeline */
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--soft);border-radius:var(--r);padding:10px;display:grid;gap:8px;align-content:start;min-height:160px}
+.col h4{margin:0;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:.84rem;display:grid;gap:6px}
+.card b{font-weight:600}
+.card select{font-size:.78rem;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:3px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.stat b{display:block;font-family:var(--display);font-size:2rem;line-height:1}
+.stat span{font-size:.8rem;color:var(--muted)}
+
+/* dealer builder flow */
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.step{padding:18px 16px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start;position:relative}
+.step:last-child{border-right:0}
+.step .k{font-family:var(--mono);font-size:.72rem;color:var(--ring)}
+.step p{font-size:.86rem;color:var(--muted)}
+.step .who{font-size:.74rem;font-family:var(--mono);color:var(--ink);background:var(--soft);border-radius:6px;padding:3px 7px;justify-self:start}
+@media (max-width:1000px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.step{border-bottom:1px solid var(--line)}}
+@media (max-width:520px){.flow{grid-template-columns:1fr}.step{border-right:0}}
+.seq{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.seq{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.panel label{font-size:.82rem;color:var(--muted);display:grid;gap:4px}
+.panel input,.panel textarea,.panel select{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;width:100%}
+.panel textarea{min-height:84px;resize:vertical}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.timeline li{display:grid;grid-template-columns:62px 1fr;gap:10px;font-size:.88rem}
+.timeline .d{font-family:var(--mono);font-size:.78rem;color:var(--ring);padding-top:2px}
+
+/* time math */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+.bars{display:grid;gap:12px}
+.bar{display:grid;gap:4px;font-size:.86rem}
+.bar .track{height:16px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;background:var(--muted);border-radius:4px;transition:width .3s}
+.bar.us .fill{background:var(--ring)}
+.big{font-family:var(--display);font-size:2.4rem;font-weight:800;line-height:1}
+
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.prices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.prices{grid-template-columns:1fr}}
+.price{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px;display:grid;gap:10px;align-content:start}
+.price.feature{border-color:var(--ring);box-shadow:0 0 0 1px var(--ring)}
+.price .amt{font-family:var(--display);font-size:2.2rem;font-weight:800}
+.price .amt small{font-size:.9rem;font-weight:500;color:var(--muted)}
+.price ul{margin:0;padding-left:18px;font-size:.88rem;display:grid;gap:4px}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px}
+.faq summary{cursor:pointer;font-weight:600}
+.faq details p{margin-top:8px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:30px;font-size:.8rem;color:var(--muted)}
+footer .wrap{display:grid;gap:8px}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:inherit;font-size:inherit}
+#gmap{width:100%;aspect-ratio:1/1;max-height:640px;background:var(--scope)}
+.tag{font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px;opacity:.8}
+#liveBadge{color:#3ccf83}
+
+/* tour */
+.tour-tip{position:fixed;z-index:70;max-width:320px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.3);display:grid;gap:8px;font-size:.9rem}
+.tour-tip .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tour-hl{position:relative;z-index:65;box-shadow:0 0 0 4px var(--ring),0 0 0 9999px rgba(5,12,16,.55)!important;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:.88rem;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:80;padding:16px}
+.modal .box{background:var(--panel);color:var(--ink);border-radius:14px;max-width:480px;width:100%;padding:22px;display:grid;gap:12px;border:1px solid var(--line)}
+.modal .box p{color:var(--muted);font-size:.92rem}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#app" aria-label="GCFind home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#e5372b" stroke-width="2"/><circle cx="14" cy="14" r="2.2" fill="currentColor"/><circle cx="19.5" cy="9" r="2" fill="#1f9d5c"/></svg>
+      GCFind
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#app">Radar</a><a href="#pipeline">Pipeline</a><a href="#dealer-builder">Dealer Builder</a><a href="#time">Your time</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    </nav>
+    <button class="btn small" id="tourBtn" type="button">Take the tour</button>
+  </div>
+</header>
+
+<main id="app">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Contractor radar · installers · dealers</p>
+        <h1>Find installers worth calling, inside the <em>ring you draw</em>.</h1>
+        <p class="lede">Set a ZIP and a radius. GCFind scores every local contractor green, yellow or red against your filters, shows exactly why, and drafts the first message. Less time searching. More time on the calls that count.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#pricing">Run 1 free search</a>
+          <button class="btn" type="button" id="tourBtn2">60-second tour</button>
+        </div>
+      </div>
+      <div class="legend-card" aria-label="How dots are colored">
+        <div class="legend-row"><span class="dot g"></span><div><b>Green</b> meets every filter you marked required and scores 70+.</div></div>
+        <div class="legend-row"><span class="dot y"></span><div><b>Yellow</b> passes your required filters but is missing signals. Worth a check.</div></div>
+        <div class="legend-row"><span class="dot r"></span><div><b>Red</b> misses one of your filters. The reason is listed.</div></div>
+      </div>
+    </div>
+
+    <div class="console" id="console">
+      <aside class="filters" aria-label="Search filters">
+        <div class="fgroup" id="t-loc">
+          <div class="flabel"><span>Job site</span></div>
+          <div class="loc-row">
+            <input type="text" id="loc" value="" placeholder="City, address or ZIP" aria-label="Address, city or ZIP" maxlength="120" autocomplete="off">
+            <button type="button" id="locGo">Scan</button>
+          </div>
+        </div>
+        <div class="fgroup" id="t-radius">
+          <div class="flabel"><span>Radius</span><b class="mono" id="radOut">25 mi</b></div>
+          <input type="range" id="radius" min="5" max="100" step="5" value="35" aria-label="Search radius in miles">
+          <div class="chips" id="radChips"></div>
+        </div>
+        <div class="fgroup" id="t-filters">
+          <div class="flabel"><span>Rating floor</span><b class="mono" id="ratOut">4.5★</b></div>
+          <input type="range" id="minRating" min="3.5" max="5" step="0.1" value="4.5" aria-label="Minimum star rating">
+          <div class="flabel" style="margin-top:6px"><span>Min. reviews</span><b class="mono" id="revOut">10</b></div>
+          <input type="range" id="minReviews" min="0" max="200" step="5" value="10" aria-label="Minimum review count">
+        </div>
+        <div class="fgroup">
+          <div class="flabel"><span>Required</span></div>
+          <label class="toggle">Google Business Profile<input type="checkbox" id="reqGbp"></label>
+          <label class="toggle">BBB listing<input type="checkbox" id="reqBbb"></label>
+          <label class="toggle">Website<input type="checkbox" id="reqWeb"></label>
+          <label class="toggle">Phone number<input type="checkbox" id="reqPhone" checked></label>
+          <label class="toggle"><span>License on file<small>Shown when public records list one</small></span><input type="checkbox" id="reqLic"></label>
+        </div>
+        <div class="fgroup">
+          <div class="flabel"><span>Company size</span></div>
+          <div class="chips" id="sizeChips"></div>
+        </div>
+        <div class="fgroup">
+          <div class="flabel"><span>Trade</span></div>
+          <div class="chips" id="tradeChips"></div>
+        </div>
+        <label class="toggle">Hide red dots<input type="checkbox" id="hideRed"></label>
+      </aside>
+
+      <div class="scope-wrap" id="t-radar">
+        <div class="scope-head">
+          <div class="readout" id="readout">Denver, CO · 35 mi</div>
+          <div class="counts" aria-live="polite"><span><i class="dot g"></i><b id="cG">0</b></span><span><i class="dot y"></i><b id="cY">0</b></span><span><i class="dot r"></i><b id="cR">0</b></span></div>
+        </div>
+        <canvas id="radar" width="900" height="900" role="img" aria-label="Radar map of contractors around the job site. Use the ranked list for the same data."></canvas>
+        <div id="gmap" hidden role="region" aria-label="Google map of search results. The ranked list shows the same businesses."></div>
+        <div class="scope-foot">
+          <span id="dataNote">Example data: made-up businesses to show how GCFind works.</span>
+          <span id="liveBadge" hidden>● Live search on</span>
+        </div>
+      </div>
+
+      <section class="results" id="t-list" aria-label="Ranked prospects">
+        <div class="results-head"><h3>Ranked prospects</h3><span class="mono" style="font-size:.75rem" id="inCount"></span></div>
+        <div class="list" id="list"></div>
+      </section>
+    </div>
+    <p class="note" style="margin-bottom:8px">Scores are estimates from public information and your filters. Always confirm license, insurance and references before hiring.</p>
+  </div>
+
+  <section class="band" id="pipeline">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Dashboard</p>
+        <h2>Your pipeline, from first find to active installer</h2>
+        <p>Add any prospect from the radar. Move them along as you hear back. Saved in this browser.</p>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="kanban" id="kanban"></div>
+    </div>
+  </section>
+
+  <section class="band" id="dealer-builder">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Dealer Builder · early access</p>
+        <h2>Grow an installer network across every territory you sell in</h2>
+        <p>For brands, dealers and remodelers who need trusted crews in many places. GCFind finds and scores the prospects, drafts the outreach, and sends each one to a page that explains your program. You stay in control of what goes out.</p>
+      </div>
+      <div class="flow" id="t-builder">
+        <div class="step"><span class="k">FIND</span><h3>Scan territories</h3><p>Run the radar across a list of ZIPs or a whole state. Duplicates are merged.</p><span class="who">Automatic</span></div>
+        <div class="step"><span class="k">SCORE</span><h3>Rank by fit</h3><p>Every prospect gets a 0–100 score with reasons, using your required filters.</p><span class="who">Automatic</span></div>
+        <div class="step"><span class="k">DRAFT</span><h3>Write the outreach</h3><p>A personal first email, two follow-ups and a call script per prospect.</p><span class="who">AI drafts · you approve</span></div>
+        <div class="step"><span class="k">LAND</span><h3>Program page</h3><p>Each prospect gets a page with your pitch, an explainer video and a short sign-up form.</p><span class="who">Built for you</span></div>
+        <div class="step"><span class="k">FOLLOW</span><h3>Follow up</h3><p>Reminders, replies sorted, and an AI voice assistant for people who ask for a call back.</p><span class="who">Opt-in only</span></div>
+        <div class="step"><span class="k">ONBOARD</span><h3>Activate</h3><p>Collect license and insurance docs, send the agreement, add to your map.</p><span class="who">You decide</span></div>
+      </div>
+
+      <div class="seq">
+        <div class="panel">
+          <h3>Your pitch</h3>
+          <p class="note">Used for every draft and saved in this browser. The job text is an example. Change it to yours.</p>
+          <label>Your company<input id="pCompany" value="" placeholder="Your company"></label>
+          <label>Your name and phone<input id="pSender" value="" placeholder="Your name · phone"></label>
+          <label>What you need<select id="pNeed"><option value="job">One install job, paid</option><option value="dealer">Ongoing installer / dealer partner</option></select></label>
+          <label>The job or program, in one or two lines<textarea id="pOffer">Walk-in tub install (28" x 51" unit). Remove the old tub, set the walk-in tub, plumbing hookup, wall panels and a dedicated electrical circuit. We supply the tub and wall materials. Paid per install plus travel.</textarea></label>
+        </div>
+        <div class="panel">
+          <h3>Default follow-up sequence</h3>
+          <ol class="timeline">
+            <li><span class="d">Day 0</span><span>Personal intro email with the job or program and one question.</span></li>
+            <li><span class="d">Day 3</span><span>Short follow-up with the program page link.</span></li>
+            <li><span class="d">Day 5</span><span>Call task with a 30-second script. A person calls.</span></li>
+            <li><span class="d">Day 10</span><span>Last note, then the prospect is parked. Nobody gets spammed.</span></li>
+          </ol>
+          <p class="note">Every draft includes a line for your business address and an opt-out. AI voice calls only go to people who asked for one. Nothing is sent without your approval unless you turn that on for a verified sending domain.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="time">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Why it matters</p>
+        <h2>Where your outreach hours go</h2>
+        <p>Finding one good installer means searching maps, opening websites, checking reviews and BBB, then writing a message. Put in your own numbers.</p>
+      </div>
+      <div class="calc">
+        <div class="panel">
+          <label>Prospects you look at in a month<input type="number" id="cN" value="60" min="1" max="5000"></label>
+          <label>Minutes per prospect today (search, vet, write)<input type="number" id="cM" value="20" min="1" max="240"></label>
+          <label>Minutes per prospect with scores and drafts ready<input type="number" id="cU" value="4" min="0" max="240"></label>
+          <p class="note">These are your estimates, not a promise. Try a free search and time it.</p>
+        </div>
+        <div class="panel">
+          <div class="bars">
+            <div class="bar"><span>Today</span><div class="track"><div class="fill" id="bToday"></div></div><span class="mono" id="tToday"></span></div>
+            <div class="bar us"><span>With GCFind</span><div class="track"><div class="fill" id="bUs"></div></div><span class="mono" id="tUs"></span></div>
+          </div>
+          <div><span class="big" id="tSaved">0 h</span><p class="note">a month back for estimates, installs and family, by your numbers.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Pricing</p>
+        <h2>Start with one free search</h2>
+        <p>One free search a day. No sign-up, no card. Paid plans are in early access, and the prices shown are planned.</p>
+      </div>
+      <div class="prices">
+        <div class="price"><h3>Free</h3><div class="amt">$0</div><ul><li>1 search a day</li><li>Scores with reasons</li><li>3 drafted emails</li></ul><a class="btn primary" href="#app" id="freeGo">Start free search</a></div>
+        <div class="price"><h3>Starter</h3><div class="amt">$49<small>/mo</small></div><ul><li>25 searches a month</li><li>Pipeline dashboard</li><li>Unlimited drafts and call scripts</li><li>CSV export</li></ul><button class="btn" type="button" data-signup="starter">Join early access</button></div>
+        <div class="price feature"><h3>Pro</h3><div class="amt">$149<small>/mo</small></div><ul><li>Unlimited searches</li><li>Multi-ZIP and state scans</li><li>Follow-up sequences you approve</li><li>Team seats (3)</li></ul><button class="btn primary" type="button" data-signup="pro">Join early access</button></div>
+        <div class="price"><h3>Dealer Builder</h3><div class="amt">$499<small>/mo</small></div><ul><li>Everything in Pro</li><li>Program landing pages per prospect</li><li>Explainer video and AI voice assistant setup</li><li>Done-with-you onboarding</li></ul><button class="btn" type="button" data-signup="builder">Talk to us</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="wrap">
+      <div class="sec-head"><p class="eyebrow">Questions</p><h2>Straight answers</h2></div>
+      <div class="faq">
+        <details open><summary>Where does GCFind get contractor data?</summary><p>Live searches use Google Maps business data, fetched fresh for each search and not stored. BBB and license checks link to the official sites, and you record what you find. Anything unknown is marked so you can check it yourself.</p></details>
+        <details><summary>What do green, yellow and red mean?</summary><p>Green meets every filter you marked required and scores 70 or more out of 100. Yellow passes your required filters but is missing some signals. Red fails at least one required filter or scores low. Every score lists its reasons.</p></details>
+        <details><summary>Does GCFind verify licenses or insurance?</summary><p>No. It shows license numbers when public sources list them and links to the official lookup. Always confirm license, insurance and references yourself before hiring.</p></details>
+        <details><summary>Does GCFind send emails or make calls for me?</summary><p>It drafts emails and call scripts and you send them. Sequences keep an approval step and follow CAN-SPAM rules. AI voice calls only go to people who agreed to get them.</p></details>
+        <details><summary>What is Dealer Builder?</summary><p>For brands that need installers or dealers in many areas. It finds and scores prospects across your territory, drafts a follow-up sequence, and gives each prospect a page that explains your program. You approve what goes out.</p></details>
+        <details><summary>Is there a free trial?</summary><p>Yes. One search a day is free, with no sign-up or card.</p></details>
+        <details><summary>How is company size worked out?</summary><p>Google doesn't publish headcount, so size is a rough estimate from review volume. It is labeled as an estimate. Ask on the call to be sure.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>GCFind</b> helps you find and organize contractor prospects from public information. It does not endorse, license, insure or guarantee any contractor, and it is not affiliated with Google or the BBB. Ratings and listings can change; confirm details before you hire or sign.</p>
+    <p>Live results use business data from Google Maps.</p>
+    <p>© 2026 GCFind · Search Converts LLC · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <button type="button" class="linkbtn" id="ownerBtn">Owner pass</button></p>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Prospect details" aria-hidden="true">
+  <div class="dhead"><div style="min-width:0"><h3 id="dName">—</h3><p class="note" id="dSub"></p></div><button class="x" id="dClose" type="button" aria-label="Close details">×</button></div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* ---------- state ---------- */
+const SIZES = [["one","One-person"],["small","Small 2–10"],["medium","Medium 11–50"],["large","Large / national"]];
+const TRADES = [["walkin","Walk-in tubs"],["bath","Bath remodel"],["gc","General contractor"],["plumbing","Plumbing"],["electrical","Electrical"],["handyman","Handyman"]];
+const STAGES = [["found","Found"],["contacted","Contacted"],["replied","Replied"],["booked","Booked"],["active","Active installer"]];
+const S = {
+  data: null, center: null, radius: 35, view: 35, minRating: 4.5, minReviews: 10,
+  req: {gbp:false,bbb:false,web:false,phone:true,lic:false},
+  sizes: new Set(["one","small","medium","large"]),
+  trades: new Set(["walkin","bath","gc","plumbing","electrical","handyman"]),
+  hideRed:false, scored:[], selected:null,
+  pipe: store.get("gcf.pipeline", {}), ver: store.get("gcf.verified", {}), cfg: null, live: false, searched: 0, extra: {}
+};
+
+/* ---------- geometry ---------- */
+function miles(a, b){
+  const R=3958.8, toR=x=>x*Math.PI/180;
+  const dLat=toR(b.lat-a.lat), dLng=toR(b.lng-a.lng);
+  const h=Math.sin(dLat/2)**2+Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function bearing(a, b){
+  const toR=x=>x*Math.PI/180;
+  const y=Math.sin(toR(b.lng-a.lng))*Math.cos(toR(b.lat));
+  const x=Math.cos(toR(a.lat))*Math.sin(toR(b.lat))-Math.sin(toR(a.lat))*Math.cos(toR(b.lat))*Math.cos(toR(b.lng-a.lng));
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function hash(s){ let h=2166136261; for (const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return (h>>>0)/4294967295; }
+
+/* ---------- scoring ---------- */
+function score(p){
+  const reasons=[]; let pts=0, fails=0;
+  const ok=(t)=>reasons.push(["ok",t]), no=(t)=>{reasons.push(["no",t]);fails++;}, meh=(t)=>reasons.push(["meh",t]);
+  // distance
+  if (p.dist==null){ meh("Location not confirmed"); }
+  else if (p.dist>S.radius){ no(`${p.dist.toFixed(0)} mi away, outside your ${S.radius} mi ring`); }
+  else { ok(`${p.dist.toFixed(0)} mi from the job site`); pts+= Math.round(10*(1-p.dist/Math.max(S.radius,1))*0.5)+5; }
+  // rating
+  if (p.rating!=null){
+    const r=+p.rating;
+    if (r>=S.minRating){ ok(`${r.toFixed(1)}★ rating${p.ratingSrc?` (${p.ratingSrc})`:""}`); pts+=Math.round(Math.max(0,Math.min(1,(r-3.5)/1.5))*22); }
+    else { no(`${r.toFixed(1)}★ is under your ${S.minRating.toFixed(1)}★ floor`); pts+=Math.round(Math.max(0,(r-3.5)/1.5)*10); }
+  } else meh("Star rating not found");
+  // reviews
+  if (p.reviews!=null){
+    if (p.reviews>=S.minReviews){ ok(`${p.reviews} reviews`); pts+=Math.round(Math.min(p.reviews/100,1)*12)+2; }
+    else { (S.minReviews>0 && p.rating!=null ? no : meh)(`${p.reviews} reviews, under your ${S.minReviews}`); }
+  }
+  // gbp
+  if (p.gbp===true){ ok("Google Business Profile confirmed"); pts+=6; } else if (S.req.gbp) no("Google Business Profile not confirmed (required)");
+  // bbb
+  if (p.bbb==="accredited"){ ok(`BBB accredited${p.bbbGrade?" · "+p.bbbGrade:""}`); pts+=10; }
+  else if (p.bbb==="listed"){ ok(`BBB listed${p.bbbGrade?" · "+p.bbbGrade:""}`); pts+=5; }
+  else if (S.req.bbb) no("BBB not confirmed (required)"); else meh("BBB not checked yet");
+  // web, phone
+  if (p.website){ pts+=7; } else if (S.req.web) no("No website (required)"); else meh("No website found");
+  if (p.phone){ pts+=7; if (p.phoneCheck) meh("Phone number needs checking"); } else if (S.req.phone) no("No phone found (required)"); else meh("No phone found");
+  // license
+  if (p.license){ ok(`License on file: ${p.license}`); pts+=10; } else if (S.req.lic) no("License not confirmed (required)"); else meh("License not confirmed yet");
+  // size
+  if (p.size && !S.sizes.has(p.size)) no(`Size (${sizeLabel(p.size)}) is outside your pick`);
+  // trade
+  const t=p.trades||[];
+  const want=[...S.trades];
+  const hits=t.filter(x=>S.trades.has(x));
+  if (!hits.length) no("Trade doesn't match your pick");
+  const tradePts = t.includes("walkin")&&S.trades.has("walkin") ? 16 : t.includes("bath")&&S.trades.has("bath") ? 12 : t.includes("gc")&&S.trades.has("gc") ? 9 : hits.length ? 6 : 0;
+  pts+=tradePts;
+  if (tradePts>=12) ok(t.includes("walkin")?"Does walk-in tub / accessible bath work":"Does bath remodels");
+  pts=Math.max(0,Math.min(100,pts));
+  const color = fails ? "r" : pts>=70 ? "g" : pts>=20 ? "y" : "r";
+  if (!fails && color==="r") reasons.push(["no","Too few signals to recommend"]);
+  return {pts, color, reasons};
+}
+function sizeLabel(k){ return (SIZES.find(s=>s[0]===k)||[k,k])[1]; }
+
+function rescore(){
+  if (!S.data) return;
+  S.scored = S.data.prospects.map(p=>{
+    const dist = p.lat!=null && p.lng!=null ? miles(S.center,p) : null;
+    const q = {...p, ...(S.ver[p.id]||{}), dist};
+    return {...q, ...score(q)};
+  });
+  const order={g:0,y:1,r:2};
+  S.scored.sort((a,b)=>order[a.color]-order[b.color] || b.pts-a.pts || (a.dist??999)-(b.dist??999));
+  renderList(); renderCounts(); draw(); drawMap();
+}
+
+/* ---------- filters UI ---------- */
+function chipRow(el, items, set, onChange){
+  el.innerHTML="";
+  for (const [k,label] of items){
+    const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=label;
+    b.setAttribute("aria-pressed", set.has(k));
+    b.onclick=()=>{ if (set.has(k)) { if (set.size>1) set.delete(k); } else set.add(k); b.setAttribute("aria-pressed", set.has(k)); onChange(); };
+    el.append(b);
+  }
+}
+function initFilters(){
+  const radChips=$("#radChips");
+  for (const m of [5,10,20,50,100]){
+    const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=m+" mi"; b.dataset.m=m;
+    b.onclick=()=>{ $("#radius").value=m; setRadius(m); };
+    radChips.append(b);
+  }
+  $("#radius").addEventListener("input", e=>setRadius(+e.target.value));
+  $("#minRating").addEventListener("input", e=>{ S.minRating=+e.target.value; $("#ratOut").textContent=S.minRating.toFixed(1)+"★"; rescore(); });
+  $("#minReviews").addEventListener("input", e=>{ S.minReviews=+e.target.value; $("#revOut").textContent=S.minReviews; rescore(); });
+  for (const [id,k] of [["reqGbp","gbp"],["reqBbb","bbb"],["reqWeb","web"],["reqPhone","phone"],["reqLic","lic"]])
+    $("#"+id).addEventListener("change", e=>{ S.req[k]=e.target.checked; rescore(); });
+  $("#hideRed").addEventListener("change", e=>{ S.hideRed=e.target.checked; renderList(); draw(); drawMap(); });
+  chipRow($("#sizeChips"), SIZES, S.sizes, rescore);
+  chipRow($("#tradeChips"), TRADES, S.trades, rescore);
+  $("#locGo").onclick=scan;
+  $("#loc").addEventListener("keydown", e=>{ if (e.key==="Enter") scan(); });
+  setRadius(35, true);
+}
+function setRadius(m, silent){
+  S.radius=m; $("#radOut").textContent=m+" mi";
+  document.querySelectorAll("#radChips .chip").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.m===m));
+  if (S.data) $("#readout").textContent = `${S.data.center.label} · ${m} mi`;
+  if (!silent) rescore();
+  if (S.live && m>S.searched && !silent){ clearTimeout(setRadius._t); setRadius._t=setTimeout(()=>toast("Press Scan to search the wider ring"),500); }
+}
+const TRADE_ORDER=["walkin","bath","gc","plumbing","electrical","handyman"];
+function sizeFromReviews(n){ if (n==null) return null; return n<20?"one":n<100?"small":n<400?"medium":"large"; }
+function ownerToken(){ return store.get("gcf.owner",""); }
+async function scan(){
+  const q=$("#loc").value.trim();
+  if (!S.cfg){
+    if (!q || (S.data && q.toLowerCase().includes(S.data.center.match||"~~"))){ rescore(); ringPulse(); toast("Showing example data"); return; }
+    openModal("Live search is switching on", "GCFind's live search is being connected. Until then the radar shows made-up example businesses so you can try every filter and action.", [["Keep exploring", null]]);
+    return;
+  }
+  if (q.length<3){ toast("Enter a city, address or ZIP"); $("#loc").focus(); return; }
+  let trades=TRADE_ORDER.filter(t=>S.trades.has(t));
+  if (trades.length>3){ trades=trades.slice(0,3); toast("Live search uses your first 3 trades"); }
+  const radius=Math.min(S.radius,50);
+  const btn=$("#locGo"); btn.disabled=true; btn.textContent="…"; $("#readout").textContent="Scanning "+q+" · "+radius+" mi";
+  try {
+    const headers={"Content-Type":"application/json"}; const ot=ownerToken(); if (ot) headers["X-Owner-Token"]=ot;
+    const r=await fetch(S.cfg.api.replace(/\/$/,"")+"/api/search",{method:"POST",headers,body:JSON.stringify({q,radius,trades})});
+    const j=await r.json().catch(()=>({}));
+    if (!r.ok){ $("#readout").textContent=(S.data?S.data.center.label:"")+" · "+S.radius+" mi"; openModal("Search didn't run", j.error||"Something went wrong. Please try again in a minute.", []); return; }
+    const prospects=(j.prospects||[]).map(x=>({...x, city:[x.city,x.state].filter(Boolean).join(", ")||null, ratingSrc:"Google", size:sizeFromReviews(x.reviews), services:(x.trades||[]).map(t=>(TRADES.find(z=>z[0]===t)||[t,t])[1]).join(", ")}));
+    S.live=true; S.searched=j.radius||radius;
+    if (S.radius>50){ $("#radius").value=50; }
+    setData({center:{label:j.center.label,lat:j.center.lat,lng:j.center.lng}, note:`Business data from Google Maps · ${prospects.length} found · ${j.owner?"owner search":(j.freeLeft===0?"that was today's free search":"free search")}`, prospects});
+    showMap(true);
+    toast(`${prospects.length} businesses found`);
+    if (!prospects.length) $("#list").innerHTML='<p class="empty">No businesses came back for those trades. Try a bigger ring or another trade.</p>';
+  } catch {
+    openModal("Search didn't run","We couldn't reach the search service. Check your connection and try again.",[]);
+  } finally { btn.disabled=false; btn.textContent="Scan"; }
+}
+
+/* ---------- Google map (live results only) ---------- */
+let gmap=null, gcircle=null, gmarkers=[], gcenter=null;
+function loadMaps(key){
+  return new Promise((res,rej)=>{
+    if (window.google && google.maps) return res();
+    window.__gcfMaps=()=>res();
+    const sc=document.createElement("script");
+    sc.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(key)+"&callback=__gcfMaps&v=weekly&loading=async";
+    sc.async=true; sc.onerror=()=>rej(new Error("maps")); document.head.append(sc);
+  });
+}
+const MAP_STYLE=[{elementType:"geometry",stylers:[{color:"#0c1f28"}]},{elementType:"labels.text.fill",stylers:[{color:"#8fb3bd"}]},{elementType:"labels.text.stroke",stylers:[{color:"#071319"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#1b3a46"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#05222c"}]},{featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"transit",stylers:[{visibility:"off"}]},{featureType:"administrative",elementType:"geometry.stroke",stylers:[{color:"#2a5260"}]}];
+async function showMap(on){
+  if (!on || !S.cfg){ $("#gmap").hidden=true; cv.hidden=false; return; }
+  try { await loadMaps(S.cfg.mapsKey); } catch { toast("Map didn't load. The list still works."); return; }
+  cv.hidden=true; $("#gmap").hidden=false;
+  if (!gmap){
+    gmap=new google.maps.Map($("#gmap"),{center:S.center,zoom:9,styles:MAP_STYLE,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:"cooperative"});
+  }
+  drawMap(true);
+}
+function drawMap(fit){
+  if (!gmap || !S.live || $("#gmap").hidden) return;
+  if (!gcircle) gcircle=new google.maps.Circle({map:gmap,strokeColor:"#e5372b",strokeWeight:3,strokeOpacity:1,fillColor:"#e5372b",fillOpacity:.06,clickable:false});
+  gcircle.setCenter(S.center); gcircle.setRadius(S.radius*1609.34);
+  if (!gcenter) gcenter=new google.maps.Marker({map:gmap,clickable:false,zIndex:1,icon:{path:google.maps.SymbolPath.CIRCLE,scale:6,fillColor:"#ffffff",fillOpacity:1,strokeColor:"#071319",strokeWeight:2}});
+  gcenter.setPosition(S.center);
+  gmarkers.forEach(m=>m.setMap(null)); gmarkers=[];
+  const col={g:"#3ccf83",y:"#f0b43a",r:"#f06262"};
+  for (const p of S.scored){
+    if (p.lat==null || (S.hideRed && p.color==="r")) continue;
+    const inside=p.dist!=null && p.dist<=S.radius;
+    const m=new google.maps.Marker({map:gmap,position:{lat:p.lat,lng:p.lng},title:p.name+" · "+p.pts+"/100",zIndex:p.color==="g"?30:p.color==="y"?20:10,
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:S.selected===p.id?10:p.color==="g"?8:7,fillColor:col[p.color],fillOpacity:inside?1:.4,strokeColor:S.selected===p.id?"#ffffff":"#071319",strokeWeight:2}});
+    m.addListener("click",()=>openDrawer(p.id));
+    gmarkers.push(m);
+  }
+  if (fit) gmap.fitBounds(gcircle.getBounds(),16);
+}
+function ownerPass(){
+  closeModal();
+  modalEl=document.createElement("div"); modalEl.className="modal scrim open"; modalEl.style.background="rgba(5,12,16,.55)";
+  modalEl.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-labelledby="opTitle"><h3 id="opTitle">Owner pass</h3><p>For the site owner. Paste your pass to lift the free-search limit on this device. It stays in this browser only.</p><label class="note" for="opIn">Pass</label><input id="opIn" type="password" autocomplete="off" style="border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--paper)"><div class="actions"><button class="btn small primary" type="button" id="opSave">Save</button><button class="btn small" type="button" id="opClear">Remove</button><button class="btn small" type="button" id="opClose">Close</button></div></div>';
+  document.body.append(modalEl);
+  $("#opIn").value=ownerToken();
+  $("#opSave").onclick=()=>{ const v=$("#opIn").value.trim(); if (!/^[a-z0-9]{20,80}$/i.test(v)){ toast("That pass doesn't look right"); return; } store.set("gcf.owner",v); closeModal(); toast("Owner pass saved"); };
+  $("#opClear").onclick=()=>{ try{ localStorage.removeItem("gcf.owner"); }catch{} closeModal(); toast("Owner pass removed"); };
+  $("#opClose").onclick=closeModal;
+  modalEl.addEventListener("click",e=>{ if (e.target===modalEl) closeModal(); });
+  $("#opIn").focus();
+}
+async function init(){
+  // pitch fields persist per browser
+  const saved=store.get("gcf.pitch",null);
+  if (saved){ for (const k of ["pCompany","pSender","pNeed","pOffer"]) if (saved[k]!=null) $("#"+k).value=saved[k]; }
+  for (const k of ["pCompany","pSender","pNeed","pOffer"]) $("#"+k).addEventListener("change",()=>store.set("gcf.pitch",Object.fromEntries(["pCompany","pSender","pNeed","pOffer"].map(x=>[x,$("#"+x).value]))));
+  $("#ownerBtn").onclick=ownerPass;
+  $("#freeGo").addEventListener("click",()=>setTimeout(()=>$("#loc").focus({preventScroll:true}),400));
+  try { const d=await (await fetch("example-data.json")).json(); setData(d); $("#loc").value=""; }
+  catch { $("#list").innerHTML='<p class="empty">Example data didn\'t load. Refresh the page.</p>'; }
+  try {
+    const r=await fetch("config.json",{cache:"no-store"}); if (!r.ok) return;
+    const c=await r.json(); if (!/^https:\/\//.test(c.api||"") || !c.mapsKey) return;
+    const h=await (await fetch(c.api.replace(/\/$/,"")+"/api/health")).json();
+    if (!h.configured) return;
+    S.cfg=c; $("#liveBadge").hidden=false; $("#radius").max=50;
+    document.querySelectorAll('#radChips .chip').forEach(b=>{ if (+b.dataset.m>50) b.hidden=true; });
+    if (S.radius>50) { $("#radius").value=50; setRadius(50); }
+    $("#dataNote").textContent="Example data shown. Type a city or ZIP and press Scan for real businesses (1 free search a day).";
+  } catch {}
+}
+
+/* ---------- list ---------- */
+function renderCounts(){
+  const vis=S.scored.filter(p=>p.dist==null||p.dist<=S.view);
+  const c={g:0,y:0,r:0}; S.scored.forEach(p=>c[p.color]++);
+  $("#cG").textContent=c.g; $("#cY").textContent=c.y; $("#cR").textContent=c.r;
+  const inRing=S.scored.filter(p=>p.dist!=null&&p.dist<=S.radius).length;
+  $("#inCount").textContent=`${inRing} inside ring · ${S.scored.length} total`;
+}
+function renderList(){
+  const list=$("#list"); list.innerHTML="";
+  const rows=S.scored.filter(p=>!(S.hideRed&&p.color==="r"));
+  if (!rows.length){ list.innerHTML='<p class="empty">No prospects match. Widen the ring or loosen a required filter.</p>'; return; }
+  for (const p of rows){
+    const b=document.createElement("button"); b.type="button"; b.className="pro"+(S.selected===p.id?" sel":"");
+    const top = p.reasons.find(r=>r[0]==="no") || p.reasons.find(r=>r[0]==="ok") || p.reasons[0];
+    const stage = S.pipe[p.id] ? ` · ${STAGES.find(s=>s[0]===S.pipe[p.id])[1]}` : (p.status?` · ${p.status}`:"");
+    b.innerHTML = `<span class="dot ${p.color}"></span><span style="min-width:0"><span class="nm">${esc(p.name)}${p.example?'<span class="tag">example</span>':""}</span><span class="sub">${esc(p.city||"City not found")}${p.dist!=null?` · ${p.dist.toFixed(0)} mi`:""}${esc(stage)}</span><span class="why">${top?esc(top[1]):""}</span></span><span class="score">${p.pts}<small>/100</small></span>`;
+    b.onclick=()=>openDrawer(p.id);
+    list.append(b);
+  }
+}
+
+/* ---------- radar ---------- */
+const cv=$("#radar"), ctx=cv.getContext("2d");
+let sweep=0, ringAnim=null, dpr=1, hits=[];
+function sizeCanvas(){
+  const r=cv.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(280,Math.round(r.width));
+  cv.width=w*dpr; cv.height=w*dpr; draw();
+}
+function ringPulse(){ S.viewFrom=S.view; S.ringT=0; }
+function draw(){
+  const W=cv.width, H=cv.height; if (!W) return;
+  const cx=W/2, cy=H/2, Rpx=W/2-28*dpr;
+  // view range eases toward a nice max
+  const target=Math.max(S.radius*1.3, 10);
+  S.view += (target-S.view)*(reduceMotion?1:0.18);
+  const scale=Rpx/S.view;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,Rpx);
+  g.addColorStop(0,"#0f2a35"); g.addColorStop(1,"#071319");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,Rpx,0,Math.PI*2); ctx.fill();
+  // range rings
+  const steps=(S.view>60?[10,25,50,100]:S.view>25?[5,10,25,50]:[5,10,20]).filter(v=>v<S.view*0.97 && Math.abs(v-S.radius)>S.view*0.06);
+  const pick=steps;
+  ctx.font=`${11*dpr}px "IBM Plex Mono", monospace`; ctx.textAlign="left"; ctx.textBaseline="bottom";
+  for (const v of pick){
+    ctx.strokeStyle="rgba(120,180,195,.18)"; ctx.lineWidth=1*dpr;
+    ctx.beginPath(); ctx.arc(cx,cy,v*scale,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle="rgba(150,200,212,.55)"; ctx.fillText(v+" mi", cx+4*dpr, cy-v*scale-2*dpr);
+  }
+  // crosshair + bearings
+  ctx.strokeStyle="rgba(120,180,195,.14)";
+  ctx.beginPath(); ctx.moveTo(cx-Rpx,cy); ctx.lineTo(cx+Rpx,cy); ctx.moveTo(cx,cy-Rpx); ctx.lineTo(cx,cy+Rpx); ctx.stroke();
+  ctx.fillStyle="rgba(150,200,212,.6)"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  for (const [deg,l] of [[0,"N"],[90,"E"],[180,"S"],[270,"W"]]){
+    const a=(deg-90)*Math.PI/180; ctx.fillText(l, cx+Math.cos(a)*(Rpx+14*dpr), cy+Math.sin(a)*(Rpx+14*dpr));
+  }
+  for (let d=0; d<360; d+=10){
+    const a=(d-90)*Math.PI/180, r1=Rpx, r2=Rpx-(d%30?4:9)*dpr;
+    ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1); ctx.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2); ctx.stroke();
+  }
+  // sweep
+  if (!reduceMotion){
+    const a=sweep-Math.PI/2;
+    const sg=ctx.createConicGradient ? ctx.createConicGradient(a-0.9,cx,cy) : null;
+    if (sg){ sg.addColorStop(0,"rgba(120,200,215,0)"); sg.addColorStop(0.14,"rgba(120,200,215,.16)"); sg.addColorStop(0.1433,"rgba(120,200,215,0)");
+      ctx.fillStyle=sg; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,Rpx,a-0.9,a); ctx.closePath(); ctx.fill(); }
+  }
+  // red ring
+  const rr=S.radius*scale;
+  ctx.save();
+  ctx.shadowColor="rgba(229,55,43,.8)"; ctx.shadowBlur=18*dpr;
+  ctx.strokeStyle="#e5372b"; ctx.lineWidth=2.5*dpr;
+  ctx.beginPath(); ctx.arc(cx,cy,rr,0,Math.PI*2); ctx.stroke(); ctx.restore();
+  ctx.fillStyle="rgba(229,55,43,.06)"; ctx.beginPath(); ctx.arc(cx,cy,rr,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#ff6a5e"; ctx.font=`600 ${12*dpr}px "IBM Plex Mono", monospace`; ctx.textAlign="left"; ctx.textBaseline="top";
+  ctx.fillText(S.radius+" mi", cx+rr*0.71+4*dpr, cy+rr*0.71+2*dpr);
+  // center
+  ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(cx,cy,5*dpr,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#fff"; ctx.lineWidth=1*dpr; ctx.beginPath(); ctx.arc(cx,cy,10*dpr,0,Math.PI*2); ctx.stroke();
+  // dots
+  hits=[];
+  const col={g:"#3ccf83",y:"#f0b43a",r:"#f06262"};
+  const t=performance.now()/1000;
+  for (const p of S.scored){
+    if (p.dist==null) continue;
+    if (S.hideRed && p.color==="r") continue;
+    let d=p.dist, b=bearing(S.center,p)*Math.PI/180;
+    if (p.approx){ d+= (hash(p.id+"d")-.5)*4; b+= (hash(p.id+"b")-.5)*0.6; }
+    const px=Math.min(d*scale,Rpx-6*dpr);
+    const x=cx+Math.sin(b)*px, y=cy-Math.cos(b)*px;
+    const inside=p.dist<=S.radius;
+    const r=(p.color==="g"?7:6)*dpr*(S.selected===p.id?1.5:1);
+    if (p.color==="g" && inside && !reduceMotion){
+      const ph=(t*0.9+hash(p.id))%1;
+      ctx.strokeStyle=`rgba(60,207,131,${0.6*(1-ph)})`; ctx.lineWidth=1.5*dpr;
+      ctx.beginPath(); ctx.arc(x,y,r+ph*14*dpr,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.globalAlpha=inside?1:.45;
+    ctx.fillStyle=col[p.color];
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    if (!inside){ ctx.strokeStyle="#071319"; ctx.lineWidth=2*dpr; ctx.beginPath(); ctx.arc(x,y,r*0.45,0,Math.PI*2); ctx.stroke(); }
+    if (S.selected===p.id){ ctx.strokeStyle="#fff"; ctx.lineWidth=2*dpr; ctx.beginPath(); ctx.arc(x,y,r+4*dpr,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle="#fff"; ctx.font=`500 ${12*dpr}px "IBM Plex Sans", sans-serif`; ctx.textAlign=x>cx?"right":"left"; ctx.textBaseline="middle";
+      ctx.fillText(p.name.slice(0,34), x+(x>cx?-14:14)*dpr, y); }
+    ctx.globalAlpha=1;
+    hits.push({x,y,r:Math.max(r,12*dpr),id:p.id});
+  }
+}
+function loop(){ sweep=(sweep+0.012)%(Math.PI*2); if (!cv.hidden) draw(); requestAnimationFrame(loop); }
+cv.addEventListener("click", e=>{
+  const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)*dpr*(cv.width/(r.width*dpr)), y=(e.clientY-r.top)*dpr*(cv.height/(r.height*dpr));
+  let best=null, bd=1e9;
+  for (const h of hits){ const d=Math.hypot(h.x-x,h.y-y); if (d<h.r+6*dpr && d<bd){ bd=d; best=h; } }
+  if (best) openDrawer(best.id);
+});
+cv.addEventListener("mousemove", e=>{
+  const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)*(cv.width/r.width), y=(e.clientY-r.top)*(cv.height/r.height);
+  cv.style.cursor = hits.some(h=>Math.hypot(h.x-x,h.y-y)<h.r+6*dpr) ? "pointer" : "crosshair";
+});
+
+/* ---------- drawer ---------- */
+function openDrawer(id){
+  const p=S.scored.find(x=>x.id===id); if (!p) return;
+  S.selected=id; renderList(); draw(); drawMap();
+  $("#dName").textContent=p.name;
+  $("#dSub").textContent=`${p.city||"City not found"}${p.dist!=null?` · ${p.dist.toFixed(1)} mi${p.approx?" (≈ city-level)":""}`:""}`;
+  const nf='<span class="nf">not found</span>';
+  const label={g:"Green · strong fit",y:"Yellow · check first",r:"Red · misses your filters"}[p.color];
+  const https=u=>/^https:\/\//i.test(u||"");
+  const q=encodeURIComponent(p.name+" "+(p.city||""));
+  const stage=S.pipe[p.id];
+  $("#dBody").innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${p.color}">${label}</span><span class="mono">${p.pts}/100</span>${p.status?`<span class="pill y">${esc(p.status)}</span>`:""}</div>
+    <ul class="reasons">${p.reasons.map(([k,t])=>`<li><span class="${k}">${k==="ok"?"✓":k==="no"?"✕":"•"}</span><span>${esc(t)}</span></li>`).join("")}</ul>
+    <dl class="facts">
+      ${p.address?`<dt>Address</dt><dd>${esc(p.address)}</dd>`:""}
+      <dt>Phone</dt><dd>${p.phone?`<span class="mono">${esc(p.phone)}</span>${p.phoneCheck?' <span class="nf">(check)</span>':""}`:nf}</dd>
+      <dt>Website</dt><dd>${https(p.website)?`<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website.replace(/^https:\/\/(www\.)?/,"").slice(0,48))}</a>`:nf}</dd>
+      <dt>Rating</dt><dd>${p.rating!=null?`${(+p.rating).toFixed(1)}★${p.reviews!=null?` · ${p.reviews} reviews`:""}${p.ratingSrc?` <span class="nf">(${esc(p.ratingSrc)})</span>`:""}`:nf}</dd>
+      <dt>BBB</dt><dd>${p.bbb?esc(p.bbb+(p.bbbGrade?" · "+p.bbbGrade:"")):nf}</dd>
+      <dt>License</dt><dd>${p.license?esc(p.license):nf}</dd>
+      <dt>Size (est.)</dt><dd>${p.size?esc(sizeLabel(p.size)):nf}</dd>
+      <dt>Work</dt><dd>${esc(p.services||"")||nf}</dd>
+      ${p.notes?`<dt>Notes</dt><dd>${esc(p.notes)}</dd>`:""}
+    </dl>
+    <div class="actions">
+      <a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+reviews">Check Google</a>
+      <a class="btn small" target="_blank" rel="noopener" href="https://www.bbb.org/search?find_text=${encodeURIComponent(p.name)}&find_loc=${encodeURIComponent(p.city||"")}">Check BBB</a>
+      <a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent((p.state||"")+" contractor license lookup")}">License lookup</a>
+      ${https(p.mapsUrl)?`<a class="btn small" target="_blank" rel="noopener" href="${esc(p.mapsUrl)}">Open in Google Maps</a>`:""}
+    </div>
+    <div class="panel" style="padding:14px">
+      <h3 style="font-size:.95rem">Your checks</h3>
+      <label>BBB, as you found it<select id="vBbb"><option value="">Not checked</option><option value="listed" ${p.bbb==="listed"?"selected":""}>Listed</option><option value="accredited" ${p.bbb==="accredited"?"selected":""}>Accredited</option></select></label>
+      <label>License number you confirmed<input id="vLic" maxlength="60" value="${esc(S.ver[p.id]?.license||"")}" placeholder="e.g. WV059111"></label>
+      <p class="note">Saved only in this browser. Used in the score.</p>
+    </div>
+    <div class="panel" style="padding:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label style="display:flex;gap:6px;align-items:center;color:var(--ink)">Pipeline
+          <select id="dStage"><option value="">Not added</option>${STAGES.map(([k,l])=>`<option value="${k}" ${stage===k?"selected":""}>${l}</option>`).join("")}</select></label>
+      </div>
+      <div class="actions">
+        <button class="btn small primary" type="button" id="aEmail">Draft intro email</button>
+        <button class="btn small" type="button" id="aCall">Call script</button>
+        <button class="btn small" type="button" id="aAi" hidden>Polish with Claude</button>
+        <button class="btn small" type="button" id="aCopy" hidden>Copy</button>
+      </div>
+      <div class="out" id="aOut" hidden></div>
+      <p class="note">Drafts are yours to edit and send. Include your business address and an opt-out line in commercial email.</p>
+    </div>
+    ${p.source==="google"?'<p class="note">Business data from Google Maps.</p>':""}${p.example?'<p class="note">Example business made up for the demo. Not a real company.</p>':""}`;
+  const saveVer=()=>{ const b=$("#vBbb").value, l=$("#vLic").value.trim(); const v={}; if (b) v.bbb=b; if (l) v.license=l; if (Object.keys(v).length) S.ver[p.id]=v; else delete S.ver[p.id]; store.set("gcf.verified", S.ver); rescore(); toast("Saved your check"); };
+  $("#vBbb").onchange=saveVer; $("#vLic").onchange=saveVer;
+  $("#dStage").onchange=e=>{ setStage(p.id, e.target.value); };
+  $("#aEmail").onclick=()=>showOut(emailFor(p));
+  $("#aCall").onclick=()=>showOut(callFor(p));
+  $("#aCopy").onclick=async()=>{ const t=$("#aOut").textContent; try{ await navigator.clipboard.writeText(t); toast("Copied"); } catch { const r=document.createRange(); r.selectNodeContents($("#aOut")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected. Press Ctrl+C to copy"); } };
+  aiButton(p);
+  $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden","false"); $("#scrim").classList.add("open");
+  $("#dClose").focus();
+}
+function closeDrawer(){ $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden","true"); $("#scrim").classList.remove("open"); S.selected=null; renderList(); }
+$("#dClose").onclick=closeDrawer; $("#scrim").onclick=closeDrawer;
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") { closeDrawer(); endTour(); closeModal(); } });
+function showOut(t){ const o=$("#aOut"); o.hidden=false; o.textContent=t; $("#aCopy").hidden=false; }
+
+function pitch(){ return { company:$("#pCompany").value.trim()||"our company", sender:$("#pSender").value.trim()||"", need:$("#pNeed").value, offer:$("#pOffer").value.trim() }; }
+function first(p){ return p.contact || "there"; }
+function emailFor(p){
+  const P=pitch(); const area=S.data.center.label.split(",")[0];
+  const subj = P.need==="job" ? `Paid install job near ${area}` : `Installer partner program in ${area}`;
+  const who = (p.services||"").toLowerCase().includes("tub") ? "the walk-in tub and accessible bath work you do" : (p.services||"").toLowerCase().includes("bath") ? "your bathroom remodel work" : "your work in the area";
+  return `Subject: ${subj}
+
+Hi ${first(p)},
+
+I'm ${P.sender.split("·")[0].trim()||"reaching out"} with ${P.company}. I came across ${p.name} while looking for ${who}${p.dist!=null?`, about ${Math.round(p.dist)} miles from our job site`:""}.
+
+${P.need==="job"?"We have a job I'd like to offer your crew:":"We're adding installer partners in your area:"}
+${P.offer}
+
+Would you be open to a quick call this week to see if it's a fit? If it's not something you take on, a one-line "no thanks" is completely fine.
+
+Thanks,
+${P.sender}
+${P.company}
+[Your business mailing address]
+Reply "stop" and I won't email again.`;
+}
+function callFor(p){
+  const P=pitch();
+  return `CALL SCRIPT · ${p.name}${p.phone?" · "+p.phone:""}
+
+"Hi, this is ${P.sender.split("·")[0].trim()||"[name]"} with ${P.company}. Is this the owner or the person who schedules installs?
+
+I have ${P.need==="job"?"a paid install job":"steady install work"} ${p.dist!=null?`about ${Math.round(p.dist)} miles from you`:"in your area"}: ${P.offer.split(".")[0]}.
+
+Is that the kind of work your crew takes on? … Great. What does your schedule look like the next two weeks?"
+
+IF YES: confirm license and insurance, get best email, send job details today.
+IF NO: "Do you know anyone you trust who does this?" Thank them and log it.
+LOG: set the pipeline stage after the call.`;
+}
+
+/* AI polish via the viewer's Claude (only inside Claude viewers) */
+let sampleFn=null;
+(async()=>{ try { if (window.claude && claude.use) sampleFn = await claude.use("sample"); } catch {} if (S.selected) aiButton(S.scored.find(x=>x.id===S.selected)); })();
+function aiButton(p){
+  const b=$("#aAi"); if (!b) return;
+  if (!sampleFn) { b.hidden=true; return; }
+  b.hidden=false;
+  b.onclick=async()=>{
+    const P=pitch(); const o=$("#aOut"); o.hidden=false; o.textContent="Thinking…"; b.disabled=true;
+    const facts={name:p.name, city:p.city, miles:p.dist!=null?Math.round(p.dist):null, services:p.services, rating:p.rating, reviews:p.reviews, bbb:p.bbb, license:p.license};
+    const prompt=`Write a short, warm, plain-English cold email (under 140 words) from a home-improvement company to a local contractor. Goal: ${P.need==="job"?"get them to take one paid install job":"invite them to become an ongoing installer partner"}.
+Rules: no hype, no guarantees, no income or earnings claims, no pressure, no made-up facts. Mention one specific true detail about them from the facts below. End with one easy question. Include a line "[Your business mailing address]" and an opt-out line: Reply "stop" and I won't email again.
+Start with "Subject:" on the first line.
+Sender: ${P.sender} at ${P.company}.
+Offer: ${P.offer}
+Contractor facts (JSON, may be incomplete): ${JSON.stringify(facts)}`;
+    try { const r=await sampleFn(prompt,{onText:({text})=>{o.textContent=text;}}); o.textContent=r.text; $("#aCopy").hidden=false; }
+    catch(e){ o.textContent=e.text||""; if (["not_granted","sampling_disabled","not_declared","capability_disabled"].includes(e.code)){ b.hidden=true; toast("Claude drafting is off for this view"); } else if (e.code!=="cancelled") toast(e.code==="rate_limited"?"Too many requests. Try again in a minute.":"Couldn't reach Claude. Try again."); }
+    finally { b.disabled=false; }
+  };
+}
+
+/* ---------- pipeline ---------- */
+function setStage(id, st){
+  if (st) S.pipe[id]=st; else delete S.pipe[id];
+  store.set("gcf.pipeline", S.pipe); renderPipe(); renderList(); toast(st?`Moved to ${STAGES.find(s=>s[0]===st)[1]}`:"Removed from pipeline");
+}
+function renderPipe(){
+  const byId=Object.fromEntries((S.scored||[]).map(p=>[p.id,p]));
+  for (const id of Object.keys(S.pipe)) if (!byId[id]) byId[id]=S.extra[id]||{id,name:"Saved business",city:"",color:"y",saved:true};
+  const k=$("#kanban"); k.innerHTML="";
+  const counts={};
+  for (const [sk,label] of STAGES){
+    const items=Object.entries(S.pipe).filter(([id,s])=>s===sk && byId[id]);
+    counts[sk]=items.length;
+    const col=document.createElement("div"); col.className="col";
+    col.innerHTML=`<h4><span>${label}</span><span>${items.length}</span></h4>`;
+    if (!items.length) col.insertAdjacentHTML("beforeend",`<p class="note">${sk==="found"?"Open a dot on the radar and pick a pipeline stage.":"Nothing here yet."}</p>`);
+    for (const [id] of items){
+      const p=byId[id];
+      const c=document.createElement("div"); c.className="card";
+      c.innerHTML=`<div style="display:flex;gap:6px;align-items:center"><span class="dot ${p.color}" style="margin:0"></span><b>${esc(p.name)}</b></div><span class="note">${esc(p.city||"")}${p.phone?" · "+esc(p.phone):""}</span>`;
+      const sel=document.createElement("select"); sel.setAttribute("aria-label","Stage for "+p.name);
+      sel.innerHTML=STAGES.map(([v,l])=>`<option value="${v}" ${v===sk?"selected":""}>${l}</option>`).join("")+'<option value="">Remove</option>';
+      sel.onchange=()=>setStage(id, sel.value);
+      const open=document.createElement("button"); open.type="button"; open.className="btn small";
+      if (p.saved){ open.textContent="Load"; open.disabled=!S.cfg; open.title=S.cfg?"Fetch current details from Google":"Available when live search is on"; open.onclick=()=>loadSaved(id); }
+      else { open.textContent="Open"; open.onclick=()=>{ location.hash="app"; openDrawer(id); }; }
+      const row=document.createElement("div"); row.style.cssText="display:flex;gap:6px;align-items:center;justify-content:space-between"; row.append(sel,open);
+      c.append(row); col.append(c);
+    }
+    k.append(col);
+  }
+  const total=Object.keys(S.pipe).length;
+  const reply=(counts.replied||0)+(counts.booked||0)+(counts.active||0);
+  $("#stats").innerHTML=`<div class="stat"><b>${total}</b><span>in pipeline</span></div><div class="stat"><b>${(counts.contacted||0)+reply}</b><span>contacted</span></div><div class="stat"><b>${reply}</b><span>replied or further</span></div><div class="stat"><b>${counts.active||0}</b><span>active installers</span></div>`;
+}
+
+async function loadSaved(id){
+  if (!S.cfg) return;
+  try {
+    const headers={}; const ot=ownerToken(); if (ot) headers["X-Owner-Token"]=ot;
+    const r=await fetch(S.cfg.api.replace(/\/$/,"")+"/api/place/"+encodeURIComponent(id),{headers}); const j=await r.json();
+    if (!r.ok) { toast(j.error||"Couldn't load that business"); return; }
+    const x=j.prospect; S.extra[id]={...x, city:[x.city,x.state].filter(Boolean).join(", "), color:"y", ratingSrc:"Google"}; renderPipe();
+  } catch { toast("Couldn't load that business"); }
+}
+
+/* ---------- time math ---------- */
+function calc(){
+  const n=Math.max(0,+$("#cN").value||0), m=Math.max(0,+$("#cM").value||0), u=Math.max(0,+$("#cU").value||0);
+  const a=n*m/60, b=n*u/60, mx=Math.max(a,b,1);
+  $("#bToday").style.width=(a/mx*100)+"%"; $("#bUs").style.width=(b/mx*100)+"%";
+  $("#tToday").textContent=a.toFixed(1)+" h / month"; $("#tUs").textContent=b.toFixed(1)+" h / month";
+  $("#tSaved").textContent=Math.max(0,a-b).toFixed(0)+" h";
+}
+["cN","cM","cU"].forEach(id=>$("#"+id).addEventListener("input",calc));
+
+/* ---------- modal + signup ---------- */
+let modalEl=null;
+function openModal(title, body, buttons){
+  closeModal();
+  modalEl=document.createElement("div"); modalEl.className="modal scrim open"; modalEl.style.background="rgba(5,12,16,.55)";
+  const box=document.createElement("div"); box.className="box"; box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true");
+  box.innerHTML=`<h3></h3><p></p><div class="actions"></div>`;
+  box.querySelector("h3").textContent=title; box.querySelector("p").textContent=body;
+  const acts=box.querySelector(".actions");
+  for (const [l,fn] of buttons.concat([["Close",null]])){ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(acts.children.length===0?" primary":""); b.textContent=l; b.onclick=()=>{ closeModal(); fn&&fn(); }; acts.append(b); }
+  modalEl.append(box); modalEl.addEventListener("click",e=>{ if (e.target===modalEl) closeModal(); });
+  document.body.append(modalEl); acts.firstChild.focus();
+}
+function closeModal(){ if (modalEl){ modalEl.remove(); modalEl=null; } }
+document.querySelectorAll("[data-signup]").forEach(b=>b.addEventListener("click",()=>{
+  openModal("Early access is opening soon",
+    "Paid plans open to a small group first. Your free search a day is ready now, no sign-up needed.",
+    [["Run a free search", ()=>{ location.hash="app"; setTimeout(()=>$("#loc").focus(),300); }]]);
+}));
+
+/* ---------- tour ---------- */
+const TOUR=[
+  ["#t-loc","Start with the job site","Type an address, city or ZIP. The radar centers on it."],
+  ["#t-radius","Draw your ring","Drag the slider or tap 5, 10, 20, 50 or 100 miles. The red ring grows and shrinks. Dots outside it fade."],
+  ["#t-filters","Set your bar","Pick a Google rating floor and review count, then mark what's required: profile, BBB, website, phone, license. Size and trade chips narrow it further."],
+  ["#t-radar","Read the dots","Green meets your required filters and scores 70+. Yellow is worth a check. Red fails something, and the list says what."],
+  ["#t-list","Act on the best","Open any prospect to see every reason, draft an email or call script, and add them to your pipeline."],
+  ["#t-builder","Scale it with Dealer Builder","Run the same steps across many territories with drafts, follow-ups and a program page for each prospect."]
+];
+let tourI=-1, tipEl=null, hlEl=null;
+function startTour(){ tourI=0; showTour(); }
+function endTour(){ if (hlEl) hlEl.classList.remove("tour-hl"); hlEl=null; if (tipEl) tipEl.remove(); tipEl=null; tourI=-1; }
+function showTour(){
+  if (hlEl) hlEl.classList.remove("tour-hl");
+  const [sel,t,b]=TOUR[tourI]; const el=$(sel); if (!el){ endTour(); return; }
+  hlEl=el; el.classList.add("tour-hl");
+  el.scrollIntoView({block:"center",behavior:reduceMotion?"auto":"smooth"});
+  if (!tipEl){ tipEl=document.createElement("div"); tipEl.className="tour-tip"; tipEl.setAttribute("role","dialog"); document.body.append(tipEl); }
+  tipEl.innerHTML=`<span class="eyebrow">Step ${tourI+1} of ${TOUR.length}</span><h3></h3><p></p><div class="row"><button class="btn small" type="button" data-t="skip">Skip</button><button class="btn small primary" type="button" data-t="next">${tourI===TOUR.length-1?"Done":"Next"}</button></div>`;
+  tipEl.querySelector("h3").textContent=t; tipEl.querySelector("p").textContent=b;
+  tipEl.querySelector('[data-t="skip"]').onclick=endTour;
+  tipEl.querySelector('[data-t="next"]').onclick=()=>{ tourI++; if (tourI>=TOUR.length) endTour(); else showTour(); };
+  if (sel==="#t-radius"){ let i=0; const seq=[10,50,20,25]; const tick=()=>{ if (tourI!==1||i>=seq.length) return; $("#radius").value=seq[i]; setRadius(seq[i]); i++; setTimeout(tick,700); }; setTimeout(tick,500); }
+  setTimeout(placeTip, reduceMotion?0:380);
+  tipEl.querySelector('[data-t="next"]').focus({preventScroll:true});
+}
+function placeTip(){
+  if (!tipEl||!hlEl) return;
+  const r=hlEl.getBoundingClientRect(), tw=tipEl.offsetWidth, th=tipEl.offsetHeight, vw=innerWidth, vh=innerHeight;
+  let x=r.right+14, y=r.top;
+  if (x+tw>vw-12){ x=Math.max(12,Math.min(vw-tw-12,r.left)); y=r.bottom+12; if (y+th>vh-12) y=Math.max(12,r.top-th-12); }
+  y=Math.max(12,Math.min(vh-th-12,y));
+  tipEl.style.left=x+"px"; tipEl.style.top=y+"px";
+}
+addEventListener("resize",()=>{ placeTip(); sizeCanvas(); });
+addEventListener("scroll",placeTip,{passive:true});
+$("#tourBtn").onclick=startTour; $("#tourBtn2").onclick=startTour;
+
+/* ---------- data ---------- */
+function setData(d){
+  d.prospects.forEach((p,i)=>{ if (!p.id) p.id="p"+i+"-"+Math.round(hash(p.name)*1e6); });
+  S.data=d; S.center={lat:d.center.lat,lng:d.center.lng};
+  $("#loc").value=d.center.label; $("#readout").textContent=`${d.center.label} · ${S.radius} mi`;
+  if (d.note) $("#dataNote").textContent=d.note;
+  // seed pipeline from known statuses once
+  if (!store.get("gcf.seeded."+(d.center.zip||d.center.label), false)){
+    d.prospects.forEach(p=>{ if (p.status==="Already contacted" && !S.pipe[p.id]) S.pipe[p.id]="contacted"; });
+    store.set("gcf.pipeline", S.pipe); store.set("gcf.seeded."+(d.center.zip||d.center.label), true);
+  }
+  rescore(); renderPipe(); ringPulse(); drawMap();
+}
+initFilters(); calc(); sizeCanvas();
+if (!reduceMotion) requestAnimationFrame(loop);
+init();
+setInterval(()=>{ if (reduceMotion) draw(); }, 1000);
+})();
+</script>

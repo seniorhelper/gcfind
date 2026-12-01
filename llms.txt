@@ -1,0 +1,28 @@
+# GCFind
+
+> GCFind (https://gcfind.com) is a prospecting tool for finding local contractors and installers. You enter a location and radius, and it shows nearby businesses on a map with a green/yellow/red score based on the user's own filters.
+
+## Who it is for
+- Remodelers looking for subcontractors or partners
+- Walk-in tub and accessible-bath dealers
+- Home-improvement brands recruiting installers
+
+## How it works
+- Searches use Google Maps Platform (Places API Text Search and Geocoding), called live. A Google map shows a red radius circle.
+- Scoring: each business is rated green, yellow, or red against filters the user sets (rating floor, review count, website, phone, and BBB/license as user-checked link-outs), with the reasons shown.
+- Users can draft outreach emails and call scripts from templates in the browser.
+- The user's pipeline (Google place IDs and stage) is saved only in their own browser's localStorage.
+
+## What it does not do
+- It does not store search results or Google content on its server.
+- No accounts, cookies, analytics, or ads.
+- It does not verify licenses or insurance, endorse or guarantee any contractor, or send emails or calls for the user.
+- It is not affiliated with Google or BBB.
+
+## Pricing
+- Free: 1 search per IP per day.
+- Early-access plans planned at $49, $149, and $499 (not final; may change). Early-access features: paid plans, sequences, Dealer Builder.
+
+## Pages
+- https://gcfind.com/privacy
+- https://gcfind.com/terms
